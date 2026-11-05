@@ -36,31 +36,41 @@ fn maxpro_sum(design: &Vec<Vec<f64>>) -> f64 {
         return 0.0;
     }
 
-    let epsilon: f64 = 1e-12; // Small constant to prevent division by zero
+    // Small constant to prevent division by zero
+    let epsilon: f64 = 1e-12;
 
-    // Calculate the product term: product_{l=1}^{d} (x_il - x_jl)^2
-    let inverse_product_sum: f64 = (0..n)
+    // Parallelize over all pairs of rows instead of nested iteration
+    // Each (i, j) pair where i < j is independent work, enabling true parallelism
+    
+    use rayon::prelude::*;
+    
+    // Iterate over each row i, then map over valid j values for parallel processing
+    let result: f64 = (0..n)
         .into_par_iter()
         .map(|i| {
-            let row_i: &Vec<f64> = &design[i];
-            let mut inverse_product: f64 = 0.0;
-            for j in (i + 1)..n {
-                let row_j: &Vec<f64> = &design[j];
-                let mut product_of_squared_diffs: f64 = 1.0;
-                // Use zip to iterate over both rows simultaneously
-                for (x_i_l, x_j_l) in row_i.iter().zip(row_j.iter()) {
-                    let diff: f64 = x_i_l - x_j_l;
-                    let diff_sq: f64 = diff * diff;
-                    product_of_squared_diffs *= diff_sq;
-                }
-                // Add epsilon to prevent division by zero
-                product_of_squared_diffs += epsilon;
-                inverse_product += 1.0 / product_of_squared_diffs;
-            }
-            inverse_product
+            // For this row i, iterate over all j > i
+            (i + 1..n)
+                .into_par_iter()
+                .map(|j| {
+                    let row_i = &design[i];
+                    let row_j = &design[j];
+                    let mut prod: f64 = 1.0;
+                    // Process all dimensions for this pair of rows
+                    for l in (i + 1)..n {
+                        let diff: f64 = row_i[l] - row_j[l];
+                        let diff_sq: f64 = diff * diff;
+                        prod *= diff_sq;
+                        prod += epsilon;
+                    }
+                    1.0 / prod
+                })
+                .map(|x| x as f64)
+                .sum::<f64>()
         })
-        .sum();
-    inverse_product_sum
+        .map(|acc| acc as f64)
+        .sum::<f64>();
+
+    result
 }
 
 /// Calculates the full, complete MaxPro criterion
