@@ -5,7 +5,6 @@ use crate::maximin_utils::calculate_l2_distance;
 use crate::maximin_utils::maximin_criterion;
 #[cfg(any(test, feature = "pyo3-bindings"))]
 use crate::maxpro_utils::maxpro_criterion;
-use core::f64;
 #[cfg(test)]
 use hegel::TestCase;
 #[cfg(test)]

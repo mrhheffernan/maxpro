@@ -102,7 +102,7 @@ fn main() {
     println!("Swapped metric: {swap_annealed_metric}");
     println!("Annealed metric: {annealed_metric}");
 
-    let ordered_design = order_design(annealed_design, metric_fn, minimize);
+    let _ordered_design = order_design(annealed_design, metric_fn, minimize);
 
     // Plot, if requested
     if plot {

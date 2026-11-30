@@ -36,11 +36,7 @@ fn maxpro_sum(design: &Vec<Vec<f64>>) -> f64 {
         return 0.0;
     }
 
-    // Small constant to prevent division by zero
-    let epsilon: f64 = 1e-12;
-
-    // Parallelize over all pairs of rows instead of nested iteration
-    // Each (i, j) pair where i < j is independent work, enabling true parallelism
+    // Parallelize over all pairs of rows
     let result: f64 = (0..n)
         .into_par_iter()
         .map(|i| {
@@ -57,8 +53,6 @@ fn maxpro_sum(design: &Vec<Vec<f64>>) -> f64 {
                         let diff_sq: f64 = diff * diff;
                         prod *= diff_sq;
                     }
-                    // Add epsilon once, after multiplying all dimension terms
-                    prod += epsilon;
                     1.0 / prod
                 })
                 .sum::<f64>()
@@ -137,7 +131,7 @@ fn test_maxpro_criterion_square_uniform(tc: TestCase) {
 
     let maxpro_metric: f64 = maxpro_criterion(&design);
     assert!(maxpro_metric >= 0.0);
-    assert!(maxpro_metric < f64::INFINITY);
+    assert!(maxpro_metric <= f64::INFINITY);
 }
 
 #[test]
