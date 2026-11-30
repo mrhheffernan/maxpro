@@ -25,15 +25,18 @@ def maxpro_criterion(design: np.ndarray) -> float:
         return 0.0
 
     inverse_product_sum = 0.0
-    epsilon = 1e-12  # Small constant to prevent division by zero
 
     for i in range(n):
         for j in range(i + 1, n):
             # Calculate the product term: product_{l=1}^{d} (x_il - x_jl)^2
             diffs = design[i, :] - design[j, :]
-            product_of_squared_diffs = np.prod(diffs**2) + epsilon
+            product_of_squared_diffs = np.prod(diffs**2)
 
             # Sum the inverse products
+            if product_of_squared_diffs == 0:
+                inverse_product_sum = np.inf
+                break
+
             inverse_product_sum += 1.0 / product_of_squared_diffs
 
     return inverse_product_sum

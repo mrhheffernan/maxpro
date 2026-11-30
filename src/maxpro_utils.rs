@@ -36,18 +36,19 @@ fn maxpro_sum(design: &Vec<Vec<f64>>) -> f64 {
         return 0.0;
     }
 
-    // Parallelize over all pairs of rows
+    // Calculate the product term in parallel over pairs of rows: 
+    // product_{l=1}^{d} (x_il - x_jl)^2
     let result: f64 = (0..n)
         .into_par_iter()
         .map(|i| {
-            // For this row i, iterate over all j > i
+            // For row i, iterate over all j > i
             (i + 1..n)
                 .into_par_iter()
                 .map(|j| {
                     let row_i = &design[i];
                     let row_j = &design[j];
                     let mut prod: f64 = 1.0;
-                    // Process all dimensions for this pair of rows
+                    // Iterate over specific pairs of rows
                     for (x_i_l, x_j_l) in row_i.iter().zip(row_j.iter()) {
                         let diff: f64 = x_i_l - x_j_l;
                         let diff_sq: f64 = diff * diff;
