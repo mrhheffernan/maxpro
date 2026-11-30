@@ -36,31 +36,27 @@ fn maxpro_sum(design: &Vec<Vec<f64>>) -> f64 {
         return 0.0;
     }
 
-    // Calculate the product term in parallel over pairs of rows: 
-    // product_{l=1}^{d} (x_il - x_jl)^2
-    let result: f64 = (0..n)
+    // Calculate the product term: product_{l=1}^{d} (x_il - x_jl)^2
+    let inverse_product_sum: f64 = (0..n)
         .into_par_iter()
         .map(|i| {
-            // For row i, iterate over all j > i
-            (i + 1..n)
-                .into_par_iter()
-                .map(|j| {
-                    let row_i = &design[i];
-                    let row_j = &design[j];
-                    let mut prod: f64 = 1.0;
-                    // Iterate over specific pairs of rows
-                    for (x_i_l, x_j_l) in row_i.iter().zip(row_j.iter()) {
-                        let diff: f64 = x_i_l - x_j_l;
-                        let diff_sq: f64 = diff * diff;
-                        prod *= diff_sq;
-                    }
-                    1.0 / prod
-                })
-                .sum::<f64>()
+            let row_i: &Vec<f64> = &design[i];
+            let mut inverse_product: f64 = 0.0;
+            for j in (i + 1)..n {
+                let row_j: &Vec<f64> = &design[j];
+                let mut product_of_squared_diffs: f64 = 1.0;
+                // Use zip to iterate over both rows simultaneously
+                for (x_i_l, x_j_l) in row_i.iter().zip(row_j.iter()) {
+                    let diff: f64 = x_i_l - x_j_l;
+                    let diff_sq: f64 = diff * diff;
+                    product_of_squared_diffs *= diff_sq;
+                }
+                inverse_product += 1.0 / product_of_squared_diffs;
+            }
+            inverse_product
         })
-        .sum::<f64>();
-
-    result
+        .sum();
+    inverse_product_sum
 }
 
 /// Calculates the full, complete MaxPro criterion
