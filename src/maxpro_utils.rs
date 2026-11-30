@@ -41,10 +41,6 @@ fn maxpro_sum(design: &Vec<Vec<f64>>) -> f64 {
 
     // Parallelize over all pairs of rows instead of nested iteration
     // Each (i, j) pair where i < j is independent work, enabling true parallelism
-    
-    use rayon::prelude::*;
-    
-    // Iterate over each row i, then map over valid j values for parallel processing
     let result: f64 = (0..n)
         .into_par_iter()
         .map(|i| {
@@ -56,18 +52,17 @@ fn maxpro_sum(design: &Vec<Vec<f64>>) -> f64 {
                     let row_j = &design[j];
                     let mut prod: f64 = 1.0;
                     // Process all dimensions for this pair of rows
-                    for l in (i + 1)..n {
-                        let diff: f64 = row_i[l] - row_j[l];
+                    for (x_i_l, x_j_l) in row_i.iter().zip(row_j.iter()) {
+                        let diff: f64 = x_i_l - x_j_l;
                         let diff_sq: f64 = diff * diff;
                         prod *= diff_sq;
-                        prod += epsilon;
                     }
+                    // Add epsilon once, after multiplying all dimension terms
+                    prod += epsilon;
                     1.0 / prod
                 })
-                .map(|x| x as f64)
                 .sum::<f64>()
         })
-        .map(|acc| acc as f64)
         .sum::<f64>();
 
     result
