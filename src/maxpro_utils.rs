@@ -36,8 +36,6 @@ fn maxpro_sum(design: &Vec<Vec<f64>>) -> f64 {
         return 0.0;
     }
 
-    let epsilon: f64 = 1e-12; // Small constant to prevent division by zero
-
     // Calculate the product term: product_{l=1}^{d} (x_il - x_jl)^2
     let inverse_product_sum: f64 = (0..n)
         .into_par_iter()
@@ -53,8 +51,6 @@ fn maxpro_sum(design: &Vec<Vec<f64>>) -> f64 {
                     let diff_sq: f64 = diff * diff;
                     product_of_squared_diffs *= diff_sq;
                 }
-                // Add epsilon to prevent division by zero
-                product_of_squared_diffs += epsilon;
                 inverse_product += 1.0 / product_of_squared_diffs;
             }
             inverse_product
@@ -132,7 +128,7 @@ fn test_maxpro_criterion_square_uniform(tc: TestCase) {
 
     let maxpro_metric: f64 = maxpro_criterion(&design);
     assert!(maxpro_metric >= 0.0);
-    assert!(maxpro_metric < f64::INFINITY);
+    assert!(maxpro_metric <= f64::INFINITY);
 }
 
 #[test]

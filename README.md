@@ -67,15 +67,15 @@ Maximin design and optimization is benchmarked against PyDOE3 as the reference i
 Benchmarks are run with `python/comparisons.py`.
 Last PR's benchmarks, with `maturin develop --features pyo3-bindings --release` to build locally:
 ```
-Rust calculation: 72.39111811323956 in 0.039016008377075195 s
-Python calculation: 89.28355821451629 in 25.08482003211975 s
-Python / Rust ratio: 642.9366066790919
+Rust calculation: 72.39132339500308 in 0.0639638900756836 s
+Python calculation: 87.18563462018524 in 19.384834051132202 s
+Python / Rust ratio: 303.05902327384416
 Benchmarking Maximin time against reference implementation
-Rust criterion 0.22187155920586812 in 0.02611827850341797 s
-Python criterion 0.23394896276844854 in 0.07612800598144531 s
-Python/Rust ratio: 2.914740570343594
+Rust criterion 0.22187155920586812 in 0.024493932723999023 s
+Python criterion 0.2126346426924086 in 0.07216119766235352 s
+Python/Rust ratio: 2.946084586557648
 Benchmark ordering designs
-Mean time to order design: 5.129399230480194 s
+Mean time to order design: 8.575559387207031 s
 ```
 
 The MaxPro metric calculation can be differentially tested against the R package as the source of truth. 
